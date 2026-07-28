@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Model Innovation – Hatchery Business Simulator</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f7fb;
+}
+
+header{
+background:#0B5CAD;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+.container{
+display:flex;
+flex-wrap:wrap;
+padding:15px;
+gap:20px;
+}
+
+.left,.right{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.1);
+flex:1;
+min-width:320px;
+}
+
+label{
+font-weight:bold;
+display:block;
+margin-top:10px;
+}
+
+input{
+width:100%;
+padding:8px;
+margin-top:5px;
+}
+
+button{
+margin-top:15px;
+padding:10px;
+background:#0B5CAD;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+width:100%;
+}
+
+.result{
+background:#eef7ff;
+padding:12px;
+margin-top:12px;
+border-radius:8px;
+}
+
+.warning{
+background:#ffe9e9;
+color:#a30000;
+padding:12px;
+margin-top:15px;
+border-radius:8px;
+}
+
+.formula{
+font-size:14px;
+color:#555;
+}
+
+.question{
+background:#FFF8DD;
+padding:10px;
+margin-top:15px;
+border-radius:8px;
+}
+
+canvas{
+max-width:100%;
+}
+
+@media(max-width:768px){
+
+.container{
+flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h2>Business Model Innovation</h2>
+
+<h3>Hatchery Business Viability Simulator (Pune District)</h3>
+
+</header>
+
+<div class="container">
+
+<div class="left">
+
+<label>Total Poultry Farmers in Pune District</label>
+<input id="farmers" value="5000">
+
+<label>Average Chicks Purchased per Farmer per Year</label>
+<input id="chicks" value="1000">
+
+<label>Selling Price per Chick (₹)</label>
+<input id="price" value="45">
+
+<label>Variable Cost per Chick (₹)</label>
+<input id="vcost" value="30">
+
+<label>Annual Fixed Cost (₹)</label>
+<input id="fixed" value="5000000">
+
+<label>Capital Investment (₹)</label>
+<input id="capital" value="25000000">
+
+<button onclick="calculate()">
+Calculate Business Viability
+</button>
+
+<button onclick="example()">
+Try This Scenario
+</button>
+
+<div id="msg"></div>
+
+</div>
+
+<div class="right">
+
+<div id="output"></div>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+let chart;
+
+function money(x){
+
+return "₹"+Math.round(x).toLocaleString("en-IN");
+
+}
+
+function calculate(){
+
+let farmers=parseFloat(document.getElementById("farmers").value);
+let chicks=parseFloat(document.getElementById("chicks").value);
+let price=parseFloat(document.getElementById("price").value);
+let vcost=parseFloat(document.getElementById("vcost").value);
+let fixed=parseFloat(document.getElementById("fixed").value);
+let capital=parseFloat(document.getElementById("capital").value);
+
+let msg=document.getElementById("msg");
+
+msg.innerHTML="";
+
+if(
+isNaN(farmers)||
+isNaN(chicks)||
+isNaN(price)||
+isNaN(vcost)||
+isNaN(fixed)||
+isNaN(capital)
+){
+msg.innerHTML="<div class='warning'>Please enter valid numbers.</div>";
+return;
+}
+
+if(
+farmers<=0||
+chicks<=0||
+price<=0||
+vcost<0||
+fixed<0||
+capital<=0
+){
+msg.innerHTML="<div class='warning'>These values do not describe a real business. Please enter positive business values.</div>";
+return;
+}
+
+if(farmers>10000000 || chicks>1000000){
+
+msg.innerHTML="<div class='warning'>These numbers are unrealistically large for a classroom exercise.</div>";
+return;
+
+}
+
+if(price<=vcost){
+
+msg.innerHTML="<div class='warning'>Selling price must be greater than variable cost to earn a contribution margin.</div>";
+return;
+
+}
+
+let market=farmers*chicks;
+
+let target=market*.05;
+
+let revenue=target*price;
+
+let variable=target*vcost;
+
+let profit=revenue-variable-fixed;
+
+let roi=(profit/capital)*100;
+
+let be=fixed/(price-vcost);
+
+document.getElementById("output").innerHTML=`
+
+<div class="result">
+
+<h3>Business Feasibility</h3>
+
+<b>Total Market Size</b><br>
+
+${market.toLocaleString()} chicks/year
+
+<br><br>
+
+<b>5% Market Share</b><br>
+
+${target.toLocaleString()} chicks/year
+
+<div class="formula">
+
+Formula: Total Market × 5%
+
+</div>
+
+<hr>
+
+<b>Revenue Forecast</b><br>
+
+${money(revenue)}
+
+<div class="formula">
+
+Formula: Market Share × Selling Price
+
+</div>
+
+<hr>
+
+<b>Estimated Profit</b><br>
+
+${money(profit)}
+
+<div class="formula">
+
+Formula: Revenue − Variable Cost − Fixed Cost
+
+</div>
+
+<hr>
+
+<b>ROI</b><br>
+
+${roi.toFixed(2)}%
+
+<div class="formula">
+
+Formula: Profit ÷ Capital Investment ×100
+
+</div>
+
+<hr>
+
+<b>Break-even Quantity</b><br>
+
+${Math.round(be).toLocaleString()} chicks
+
+<div class="formula">
+
+Formula:
+
+Fixed Cost ÷ (Selling Price − Variable Cost)
+
+</div>
+
+<hr>
+
+<b>Future Outlook</b>
+
+<ul>
+
+<li>Increase automation</li>
+
+<li>Expand into neighbouring districts</li>
+
+<li>Add poultry feed sales</li>
+
+<li>Introduce vaccinated premium chicks</li>
+
+</ul>
+
+<div class="question">
+
+<b>Reflection Question</b><br>
+
+If your estimated profit is lower than expected, which Business Model Canvas block would you change first—Customer Segments, Value Proposition, Channels, Revenue Streams, or Cost Structure—and why?
+
+</div>
+
+</div>
+
+`;
+
+drawChart(revenue,profit);
+
+}
+
+function drawChart(revenue,profit){
+
+let ctx=document.getElementById("chart");
+
+if(chart){
+
+chart.destroy();
+
+}
+
+chart=new Chart(ctx,{
+
+type:'bar',
+
+data:{
+
+labels:["Revenue","Profit"],
+
+datasets:[{
+
+data:[revenue,profit]
+
+}]
+
+},
+
+options:{
+
+plugins:{
+
+legend:{display:false}
+
+},
+
+responsive:true
+
+}
+
+});
+
+}
+
+function example(){
+
+document.getElementById("farmers").value=5000;
+document.getElementById("chicks").value=1000;
+document.getElementById("price").value=45;
+document.getElementById("vcost").value=30;
+document.getElementById("fixed").value=5000000;
+document.getElementById("capital").value=25000000;
+
+calculate();
+
+}
+
+example();
+
+</script>
+
+</body>
+
+</html>
